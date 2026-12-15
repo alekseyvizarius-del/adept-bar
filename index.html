@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adept</title>
+<meta name="claude:search" content="One-page website for Adept, an experimental cocktail bar with an open laboratory in Almaty. Visitors pick a language, see the thin line logo with a burst of formulas and runes, read the eight-chapter signature menu and reach the bar through Instagram Direct or WhatsApp. Dark, minimal, alchemical style with soft animations.">
+<meta name="description" content="ADEPT — experimental cocktail bar with its own open laboratory. Almaty, Samal-3, 25.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#15110e; --bone:#ede4d3; --dim:#8f8273; --line:rgba(237,228,211,.14); --gold:#b8893e;
+    --script:system-ui;
+    --font:'Montserrat',var(--script),sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--bone);font-family:var(--font);font-weight:300;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+
+  /* выбор языка */
+  .langs{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:42px;padding:28px;transition:opacity .6s ease}
+  .langs.gone{opacity:0;pointer-events:none}
+  .langs .mark{color:var(--bone)}
+  .langs ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:6px 10px}
+  .langs li button{width:100%;background:none;border:0;padding:12px 14px;color:var(--dim);cursor:pointer;font-weight:300;font-size:1.05rem;transition:color .2s}
+  .langs li button:hover,.langs li button[aria-current="true"]{color:var(--bone)}
+
+  /* шапка */
+  header{position:fixed;inset:0 0 auto 0;z-index:40;transition:background .4s}
+  header.solid{background:rgba(21,17,14,.92);backdrop-filter:blur(6px)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;height:68px;max-width:none}
+  .hmark{opacity:0;transition:opacity .4s;color:var(--bone)}
+  header.solid .hmark{opacity:1}
+  .hnav{display:flex;gap:26px;align-items:center;font-size:.9rem}
+  .hnav button{background:none;border:0;cursor:pointer;color:var(--dim)}
+  .hnav button:hover,.hnav a:hover{color:var(--bone)}
+
+  /* первый экран */
+  .hero{position:relative;height:100vh;min-height:620px;display:grid;place-items:center;overflow:hidden;text-align:center}
+  .hero-in{position:relative;z-index:2;padding:0 20px}
+  .logo{margin:0 auto 34px;width:clamp(280px,56vw,720px)}
+  .logo svg{display:block;width:100%;height:auto;overflow:visible}
+  .lt{stroke-width:2.1}
+  .lt path,.lt circle{stroke-dasharray:1;stroke-dashoffset:1}
+  .drawn .lt path,.drawn .lt circle{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.25,1)}
+  .drawn .lt :nth-child(n+3){transition-delay:.35s}.drawn .lt :nth-child(n+5){transition-delay:.7s}.drawn .lt :nth-child(n+6){transition-delay:1.05s}.drawn .lt :nth-child(n+8){transition-delay:1.4s}
+  .burst{fill:var(--bone);color:var(--bone);font-family:'DejaVu Sans','Segoe UI Symbol','Cambria Math',serif;transform-box:view-box;transform-origin:405px 72px;transform:scale(.2);opacity:0}
+  .drawn .burst{transform:scale(1);opacity:1;transition:transform 4s cubic-bezier(.16,1,.3,1) 1.6s,opacity 2.6s ease 1.6s}
+  .burst .tw{animation:tw 9s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.15}}
+  .lt-small{width:92px;height:auto;display:block}
+  .lt-small .lt{stroke-width:4}
+  .lt-small .lt path,.lt-small .lt circle{stroke-dasharray:none;stroke-dashoffset:0}
+  .langs .lt-small{width:150px}
+  .formulas{position:absolute;inset:0;pointer-events:none;color:var(--dim);font-size:.78rem;letter-spacing:.04em}
+  .formulas span{position:absolute;opacity:0;transition:opacity 3s ease 2.6s;white-space:nowrap}
+  .formulas.on span{opacity:.55}
+  .rune{width:12px;height:18px;flex:none;stroke:var(--gold);stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+  .rune.in{stroke-dashoffset:0;transition:stroke-dashoffset 2.4s cubic-bezier(.45,0,.25,1) var(--rd,0s)}
+  .vapor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .burst-spin{transform-box:view-box;transform-origin:405px 72px;animation:spin 240s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .burst-layer{transition:transform 2.4s cubic-bezier(.16,1,.3,1)}
+  .hero .cta{transition:background .6s ease,color .6s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
+  .w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.35em)}
+  .lit .w{opacity:1;filter:blur(0);transform:none;transition:opacity 1.6s cubic-bezier(.45,0,.25,1),filter 1.8s cubic-bezier(.45,0,.25,1),transform 1.8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i) * 70ms)}
+  .chapters li{position:relative}
+  .chapters li::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 1.2s cubic-bezier(.45,0,.25,1)}
+  .chapters li:hover::after,.chapters li.open::after{transform:scaleX(1)}
+  [dir="rtl"] .chapters li::after{transform-origin:right}
+  .chapters .nm{transition:color .8s ease,letter-spacing 1.2s cubic-bezier(.45,0,.25,1)}
+  .chapters li:hover .nm{letter-spacing:.02em}
+  .chapters li:hover .no .rune{stroke:var(--gold)}
+  .shelf h2{display:flex;gap:14px;align-items:center;align-self:start}
+  .chapters .no{display:flex;gap:12px;align-items:center}
+  .chapters .no .rune{stroke:var(--dim)}
+  .chapters li.open .no .rune{stroke:var(--gold)}
+  .runeline{display:flex;flex-wrap:wrap;padding-inline:20px!important;gap:18px;justify-content:center;padding:6px 0 26px}
+  .runeline .rune{stroke:var(--dim);width:10px;height:15px}
+  .tag{color:var(--bone);opacity:.8;margin:26px auto 40px;max-width:30em;font-size:1rem}
+  .cta{display:inline-block;border:1px solid var(--gold);color:var(--bone);background:rgba(21,17,14,.6);padding:16px 34px;font-size:.95rem;letter-spacing:.06em;transition:background .25s,color .25s}
+  .cta:hover{background:var(--gold);color:var(--bg)}
+  button.cta{cursor:pointer}
+  [hidden]{display:none!important}
+  .reach-links .cta{min-width:190px}
+  .reach-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .reach-links:not([hidden]){animation:rise 1.4s cubic-bezier(.16,1,.3,1)}
+  @keyframes rise{from{opacity:0;filter:blur(6px);transform:translateY(10px)}}
+  .runecol{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:22px;opacity:0;transition:opacity 3.5s ease 3s}
+  .formulas.on .runecol{opacity:.5}
+  .runecol .rune{stroke:var(--dim);width:11px;height:17px}
+  .runecol.l{left:2.2%}.runecol.r{right:2.2%}
+
+  /* полки */
+  .shelf{display:grid;grid-template-columns:220px 1fr;gap:40px;padding:72px 0;border-top:1px solid var(--line)}
+  .shelf h2{font-weight:400;font-size:1rem;color:var(--dim);letter-spacing:.02em}
+  .lead{font-size:clamp(1.3rem,2.4vw,1.7rem);line-height:1.45;font-weight:300;max-width:26em}
+  .sub{color:var(--dim);max-width:34em}
+
+  .chapters{list-style:none;margin-top:28px;border-top:1px solid var(--line)}
+  .chapters li{border-bottom:1px solid var(--line)}
+  .chapters button{width:100%;display:grid;grid-template-columns:110px 1fr auto;gap:18px;align-items:baseline;background:none;border:0;text-align:start;padding:16px 0;cursor:pointer}
+  .chapters .no{color:var(--dim);font-size:.88rem}
+  .chapters .nm{font-size:1.2rem;font-weight:300}
+  .chapters .pt{color:var(--dim);font-size:.92rem;text-align:end}
+  .chapters .comp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease;color:var(--dim);font-size:.92rem;padding-inline-start:128px}
+  .chapters .comp > div{overflow:hidden}
+  .chapters li.open .comp{grid-template-rows:1fr}
+  .chapters li.open .comp > div{padding-bottom:16px}
+  .chapters li.open .nm{color:var(--gold)}
+
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 40px}
+  .facts dt{color:var(--dim);font-size:.9rem;margin-bottom:4px}
+  .facts dd{font-size:1.1rem}
+
+  form{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px;max-width:640px;margin-top:28px}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f.full{grid-column:1/-1}
+  label{font-size:.85rem;color:var(--dim)}
+  input,select,textarea{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--bone);padding:8px 0;font:300 1rem var(--font);outline:none;color-scheme:dark;border-radius:0}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  select option{background:var(--bg)}
+  textarea{resize:vertical;min-height:48px}
+  .send{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px;align-items:center;color:var(--dim);font-size:.9rem}
+  .send .cta{cursor:pointer;background:none}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--dim);font-size:.82rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+
+  @media (max-width:760px){
+    .shelf{grid-template-columns:1fr;gap:16px;padding:56px 0}
+    .chapters button{grid-template-columns:1fr auto}
+    .chapters .no{display:none}
+    .formulas span:nth-child(n+5),.formulas span:nth-child(2){display:none}
+    .runecol{display:none!important}
+    .chapters .comp{padding-inline-start:0}
+    .facts,form{grid-template-columns:1fr}
+    .langs ul{grid-template-columns:repeat(2,minmax(130px,1fr))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .logo *,.formulas span,.burst-spin{transition:none!important;animation:none!important}
+    .rune{stroke-dasharray:none}
+    .vapor{display:none}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="r-fehu" pathLength="1" d="M3 0V16M3 5L9 1M3 9L9 5"/><path id="r-uruz" pathLength="1" d="M2 16V0L9 5V16"/><path id="r-thurisaz" pathLength="1" d="M3 0V16M3 4L8 8L3 12"/><path id="r-ansuz" pathLength="1" d="M3 0V16M3 0L9 4M3 5L9 9"/><path id="r-raido" pathLength="1" d="M2 0V16M2 0L8 4L2 8L8 16"/><path id="r-kenaz" pathLength="1" d="M8 2L2 8L8 14"/><path id="r-gebo" pathLength="1" d="M1 1L9 15M9 1L1 15"/><path id="r-wunjo" pathLength="1" d="M3 0V16M3 0L8 4L3 8"/><path id="r-hagalaz" pathLength="1" d="M2 0V16M8 0V16M2 6L8 10"/><path id="r-naudiz" pathLength="1" d="M5 0V16M1 5L9 11"/><path id="r-isa" pathLength="1" d="M5 0V16"/><path id="r-jera" pathLength="1" d="M4 2L1 6L4 10M6 6L9 10L6 14"/><path id="r-eihwaz" pathLength="1" d="M5 0V16M5 0L8 3M5 16L2 13"/><path id="r-algiz" pathLength="1" d="M5 0V16M5 6L1 1M5 6L9 1"/><path id="r-sowilo" pathLength="1" d="M8 0L2 6L8 10L2 16"/><path id="r-tiwaz" pathLength="1" d="M5 0V16M5 0L1 5M5 0L9 5"/><path id="r-berkano" pathLength="1" d="M2 0V16M2 0L8 4L2 8L8 12L2 16"/><path id="r-ehwaz" pathLength="1" d="M1 16V0L5 5L9 0V16"/><path id="r-mannaz" pathLength="1" d="M1 16V0L9 8M9 16V0L1 8"/><path id="r-laguz" pathLength="1" d="M3 0V16M3 0L8 5"/><path id="r-ingwaz" pathLength="1" d="M5 2L9 8L5 14L1 8Z"/><path id="r-dagaz" pathLength="1" d="M1 1V15L9 1V15Z"/><path id="r-othala" pathLength="1" d="M5 0L9 5L1 16M5 0L1 5L9 16"/></defs></svg>
+
+<div class="langs" id="langs" role="dialog" aria-modal="true" aria-label="Language">
+  <div class="mark"><svg class="lt-small" viewBox="0 0 530 215" role="img" aria-label="Adept"><g class="lt" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path pathLength="1" d="M20 150 L120 40 V150"/><path pathLength="1" d="M66 112 H120"/>
+        <circle pathLength="1" cx="183" cy="112" r="38"/><path pathLength="1" d="M221 30 V150"/>
+        <path pathLength="1" d="M247 112 H321 A38 38 0 1 0 312 136.4"/>
+        <circle pathLength="1" cx="383" cy="112" r="38"/><path pathLength="1" d="M345 112 V205"/>
+        <path pathLength="1" d="M455 45 V120 A30 30 0 0 0 485 150"/><path pathLength="1" d="M430 74 H505"/>
+      </g></svg></div>
+  <ul id="langList"></ul>
+</div>
+
+<header id="hdr">
+  <div class="wrap">
+    <a href="#top" class="hmark" aria-label="Adept"><svg class="lt-small" viewBox="0 0 530 215" aria-hidden="true"><g class="lt" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path pathLength="1" d="M20 150 L120 40 V150"/><path pathLength="1" d="M66 112 H120"/>
+        <circle pathLength="1" cx="183" cy="112" r="38"/><path pathLength="1" d="M221 30 V150"/>
+        <path pathLength="1" d="M247 112 H321 A38 38 0 1 0 312 136.4"/>
+        <circle pathLength="1" cx="383" cy="112" r="38"/><path pathLength="1" d="M345 112 V205"/>
+        <path pathLength="1" d="M455 45 V120 A30 30 0 0 0 485 150"/><path pathLength="1" d="M430 74 H505"/>
+      </g></svg></a>
+    <nav class="hnav">
+      <button type="button" id="langBtn" aria-haspopup="dialog"></button>
+      <a href="#top" id="bookNav" data-t="book"></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas class="vapor" id="vapor" aria-hidden="true"></canvas>
+    <div class="formulas" id="formulas" aria-hidden="true">
+      <span style="left:7%;top:18%">C₂H₅OH, 78.37 °C</span>
+      <span style="right:8%;top:24%">ΔG = ΔH − TΔS</span>
+      <span style="left:10%;bottom:20%">pH = −log[H⁺]</span>
+      <span style="right:9%;bottom:16%">C₈H₈O₃</span>
+      <span style="left:24%;top:9%">PV = nRT</span>
+      <span style="right:22%;bottom:8%">C₁₀H₁₆O</span>
+      <span style="left:4%;top:52%">∮ ∂ρ/∂t + ∇·(ρv) = 0</span>
+      <span style="right:4%;top:56%">λ = h / p</span>
+      <div class="runecol l" id="runeL"></div><div class="runecol r" id="runeR"></div>
+    </div>
+    <div class="hero-in">
+      <h1 class="logo" id="logo"><svg class="big" viewBox="0 0 530 215" role="img" aria-label="Adept"><g class="burst" id="burst"></g><g class="lt" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path pathLength="1" d="M20 150 L120 40 V150"/><path pathLength="1" d="M66 112 H120"/>
+        <circle pathLength="1" cx="183" cy="112" r="38"/><path pathLength="1" d="M221 30 V150"/>
+        <path pathLength="1" d="M247 112 H321 A38 38 0 1 0 312 136.4"/>
+        <circle pathLength="1" cx="383" cy="112" r="38"/><path pathLength="1" d="M345 112 V205"/>
+        <path pathLength="1" d="M455 45 V120 A30 30 0 0 0 485 150"/><path pathLength="1" d="M430 74 H505"/>
+      </g></svg></h1>
+      <p class="tag" data-t="tagline"></p>
+      <div class="reach" id="reach">
+        <button type="button" class="cta" id="ctaBtn" aria-expanded="false" aria-controls="reachLinks" data-t="cta"></button>
+        <div class="reach-links" id="reachLinks" hidden>
+          <a class="cta" id="igLink" href="https://ig.me/m/adept.cocktail.bar" target="_blank" rel="noopener">Instagram Direct</a>
+          <a class="cta" id="waLink" href="https://wa.me/77471322222" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="shelf">
+      <h2><svg class="rune" viewBox="0 0 10 16" aria-hidden="true"><use href="#r-ansuz"/></svg><span data-t="h_concept"></span></h2>
+      <div><p class="lead" data-t="concept"></p></div>
+    </section>
+
+    <section class="shelf">
+      <h2><svg class="rune" viewBox="0 0 10 16" aria-hidden="true"><use href="#r-othala"/></svg><span data-t="h_ritual"></span></h2>
+      <div>
+        <p class="sub" data-t="ritual"></p>
+        <ul class="chapters" id="chapters"></ul>
+      </div>
+    </section>
+
+    <section class="shelf">
+      <h2><svg class="rune" viewBox="0 0 10 16" aria-hidden="true"><use href="#r-algiz"/></svg><span data-t="h_honors"></span></h2>
+      <dl class="facts">
+        <div><dt data-t="winner"></dt><dd>Tatler Best Innovation Bar 2026</dd></div>
+        <div><dt data-t="guest"></dt><dd data-t="cities"></dd></div>
+      </dl>
+    </section>
+
+    <section class="shelf">
+      <h2><svg class="rune" viewBox="0 0 10 16" aria-hidden="true"><use href="#r-raido"/></svg><span data-t="h_visit"></span></h2>
+      <dl class="facts">
+        <div><dt data-t="address"></dt><dd><a href="https://www.google.com/maps/search/?api=1&query=Samal-3%2C%2025%2C%20Almaty%2C%20Kazakhstan" target="_blank" rel="noopener" data-t="addr"></a></dd></div>
+        <div><dt data-t="hours"></dt><dd id="hoursDd"></dd></div>
+        <div><dt data-t="contact"></dt><dd><a href="https://wa.me/77471322222" target="_blank" rel="noopener" dir="ltr">+7 747 132 22 22</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/adept.cocktail.bar/" target="_blank" rel="noopener" dir="ltr">@adept.cocktail.bar</a></dd></div>
+      </dl>
+    </section>
+
+  </div>
+</main>
+
+<div class="runeline" id="runeline" aria-hidden="true"></div>
+<footer>
+  <div class="wrap"><span>Adept, <span id="year"></span></span><span data-t="legal"></span></div>
+</footer>
+
+<script>
+/* ================= ТЕКСТЫ ================= */
+const COCKTAILS = ['Tary Gimlet','Reunion Sour','St. Almatini','Frambuesa Margarita','Tangerine Royal','Jusai Mary','Perfumer’s Negroni','Nomad Martini'];
+const COMP = {
+  en:['Tary distillate, Palo Santo distillate, coconut liqueur, lemon cordial, vanilla perfume',
+      'Frankincense perfume, Bombay Sapphire, blackcurrant redistillate, patchouli, lime cordial',
+      'Pear perfume, Palo Santo redistillate, apple liqueur, lime cordial',
+      'Greek yogurt and bergamot infused tequila, lime cordial, raspberry wine',
+      'Violet perfume, mandarin redistillate, lemon cordial, sparkling wine',
+      'Jusai distillate, bell pepper distillate, spicy sauce, spices, tomato juice',
+      'Frankincense perfume, Bombay Sapphire, lacto-vermouth, blueberry, Palo Santo redistillate',
+      'Kumis redistillate, Martini Extra Dry, chechil, olive, onion'],
+  ru:['дистиллят тары, дистиллят пало санто, кокосовый ликёр, лимонный кордиал, парфюм ванили',
+      'парфюм ладана, Bombay Sapphire, редистиллят чёрной смородины, пачули, лаймовый кордиал',
+      'парфюм груши, редистиллят пало санто, яблочный ликёр, лаймовый кордиал',
+      'текила на греческом йогурте и бергамоте, лаймовый кордиал, малиновое вино',
+      'парфюм фиалки, редистиллят мандарина, лимонный кордиал, игристое вино',
+      'дистиллят джусая, дистиллят болгарского перца, спайси соус, специи, томатный сок',
+      'парфюм ладана, Bombay Sapphire, лакто-вермут, черника, редистиллят пало санто',
+      'редистиллят кумыса, Martini Extra Dry, чечил, оливка, луковица'],
+};
+const L = {
+ en:{name:'English', tagline:'Experimental cocktail bar with its own open laboratory.', cta:'Become part of the ritual', book:'Book', lang:'EN',
+  h_concept:'Concept', concept:'We take elements of shamanism, mysticism and the traditions of different cultures and transform them through innovation.',
+  h_ritual:'Ritual', ritual:'Signature menu in eight chapters. The end of the path becomes a new beginning.',
+  ch:n=>`Chapter ${n}`, parts:['The Beginning','The Encounter','The Temple','The Illusion','The Temptation','The Rulebreaker','The Transformation','The Return'],
+  h_honors:'Recognition', winner:'Winner', guest:'Guest shifts', cities:'Shanghai, Chengdu, Xi’an, Saint Petersburg',
+  h_visit:'Visit', address:'Address', addr:'Samal-3, 25, Almaty', hours:'Hours', days:['Wed–Thu','Fri–Sat'], contact:'WhatsApp',
+  h_book:'Booking', book_p:'Fill in the form and WhatsApp will open with your request. Send it, and we will confirm your table.',
+  f_name:'Name', f_phone:'Phone', f_date:'Date', f_time:'Time', f_guests:'Guests', f_note:'Wishes', f_send:'Send via WhatsApp',
+  closed:'We are closed on this day. We are open Wednesday to Saturday.', legal:'18+. Excessive alcohol consumption is harmful to your health.'},
+ ru:{name:'Русский', tagline:'Экспериментальный коктейльный бар с собственной открытой лабораторией.', cta:'Стать частью ритуала', book:'Бронь', lang:'RU',
+  h_concept:'Концепция', concept:'Мы берём элементы шаманизма, мистики и традиций разных культур и преобразуем их через инновации.',
+  h_ritual:'Ритуал', ritual:'Авторская карта из восьми глав. Конец пути становится новым началом.',
+  ch:n=>`Глава ${n}`, parts:['Начало','Встреча','Храм','Иллюзия','Искушение','Слом правил','Преобразование','Возвращение'],
+  h_honors:'Признание', winner:'Победитель', guest:'Гостевые смены', cities:'Шанхай, Чэнду, Сиань, Санкт-Петербург',
+  h_visit:'Как нас найти', address:'Адрес', addr:'мкр. Самал-3, 25, Алматы', hours:'Часы', days:['Ср–Чт','Пт–Сб'], contact:'WhatsApp',
+  h_book:'Бронь', book_p:'Заполните форму, и откроется WhatsApp с готовой заявкой. Отправьте её, и мы подтвердим стол.',
+  f_name:'Имя', f_phone:'Телефон', f_date:'Дата', f_time:'Время', f_guests:'Гостей', f_note:'Пожелания', f_send:'Отправить в WhatsApp',
+  closed:'В этот день бар закрыт. Мы работаем со среды по субботу.', legal:'18+. Чрезмерное употребление алкоголя вредит вашему здоровью.'},
+ kk:{name:'Қазақша', tagline:'Өз ашық зертханасы бар эксперименттік коктейль-бар.', cta:'Ритуалдың бір бөлігі бол', book:'Брондау', lang:'KZ',
+  h_concept:'Тұжырымдама', concept:'Біз шаманизм, мистика және түрлі мәдениеттер дәстүрлерінің элементтерін алып, оларды инновация арқылы түрлендіреміз.',
+  h_ritual:'Ритуал', ritual:'Сегіз тараудан тұратын авторлық мәзір. Жолдың соңы жаңа бастауға айналады.',
+  ch:n=>`${n}-тарау`, parts:['Бастау','Қауышу','Ғибадат','Елес','Азғыру','Ережені бұзу','Түрлену','Оралу'],
+  h_honors:'Мойындау', winner:'Жеңімпаз', guest:'Қонақ ауысымдары', cities:'Шанхай, Чэнду, Сиань, Санкт-Петербург',
+  h_visit:'Бізді табу', address:'Мекенжай', addr:'Самал-3 ш.а., 25, Алматы', hours:'Жұмыс уақыты', days:['Ср–Бс','Жм–Сн'], contact:'WhatsApp',
+  h_book:'Брондау', book_p:'Форманы толтырыңыз, WhatsApp дайын өтініммен ашылады. Оны жіберіңіз, біз үстелді растаймыз.',
+  f_name:'Аты', f_phone:'Телефон', f_date:'Күні', f_time:'Уақыты', f_guests:'Қонақтар', f_note:'Тілектер', f_send:'WhatsApp арқылы жіберу',
+  closed:'Бұл күні бар жабық. Біз сәрсенбіден сенбіге дейін жұмыс істейміз.', legal:'18+. Алкогольді шамадан тыс тұтыну денсаулығыңызға зиян.'},
+ zh:{name:'中文', tagline:'拥有开放实验室的实验性鸡尾酒吧。', cta:'成为仪式的一部分', book:'预订', lang:'中文',
+  h_concept:'理念', concept:'我们汲取萨满文化、神秘主义与不同文化传统的元素，并通过创新将其转化。',
+  h_ritual:'仪式', ritual:'由八个章节组成的原创酒单。旅程的终点即是新的起点。',
+  ch:n=>`第${n}章`, parts:['起点','相遇','圣殿','幻象','诱惑','破规','蜕变','回归'],
+  h_honors:'荣誉', winner:'获奖', guest:'客座调酒', cities:'上海、成都、西安、圣彼得堡',
+  h_visit:'到访', address:'地址', addr:'阿拉木图 Samal-3 小区 25 号', hours:'营业时间', days:['周三至周四','周五至周六'], contact:'WhatsApp',
+  h_book:'预订', book_p:'填写表格后将打开 WhatsApp 并生成预订信息。发送后我们会为您确认座位。',
+  f_name:'姓名', f_phone:'电话', f_date:'日期', f_time:'时间', f_guests:'人数', f_note:'备注', f_send:'通过 WhatsApp 发送',
+  closed:'当天不营业。我们周三至周六营业。', legal:'18+。过量饮酒有害健康。'},
+ ja:{name:'日本語', tagline:'自らのオープンラボを持つ実験的なカクテルバー。', cta:'儀式の一部になる', book:'予約', lang:'日本語',
+  h_concept:'コンセプト', concept:'シャーマニズム、神秘主義、そして様々な文化の伝統を取り入れ、イノベーションによって新たな形へと変えていきます。',
+  h_ritual:'儀式', ritual:'八つの章からなるシグネチャーメニュー。旅の終わりは新たな始まりとなる。',
+  ch:n=>`第${n}章`, parts:['始まり','出会い','神殿','幻影','誘惑','掟破り','変容','帰還'],
+  h_honors:'受賞', winner:'受賞', guest:'ゲストシフト', cities:'上海、成都、西安、サンクトペテルブルク',
+  h_visit:'アクセス', address:'住所', addr:'アルマトイ Samal-3, 25', hours:'営業時間', days:['水〜木','金〜土'], contact:'WhatsApp',
+  h_book:'予約', book_p:'フォームに入力すると、予約内容が入った WhatsApp が開きます。送信いただければ、お席を確定します。',
+  f_name:'お名前', f_phone:'電話番号', f_date:'日付', f_time:'時間', f_guests:'人数', f_note:'ご要望', f_send:'WhatsApp で送信',
+  closed:'この日は休業日です。営業は水曜日から土曜日です。', legal:'18歳以上。過度の飲酒は健康を害します。'},
+ ko:{name:'한국어', tagline:'자체 오픈 랩을 갖춘 실험적인 칵테일 바.', cta:'의식의 일부가 되다', book:'예약', lang:'한국어',
+  h_concept:'콘셉트', concept:'샤머니즘, 신비주의, 다양한 문화의 전통을 가져와 혁신을 통해 새롭게 변화시킵니다.',
+  h_ritual:'의식', ritual:'여덟 개의 장으로 이루어진 시그니처 메뉴. 여정의 끝은 새로운 시작이 됩니다.',
+  ch:n=>`제${n}장`, parts:['시작','만남','신전','환상','유혹','규칙 파괴','변형','귀환'],
+  h_honors:'수상', winner:'수상', guest:'게스트 시프트', cities:'상하이, 청두, 시안, 상트페테르부르크',
+  h_visit:'오시는 길', address:'주소', addr:'알마티 Samal-3, 25', hours:'영업시간', days:['수–목','금–토'], contact:'WhatsApp',
+  h_book:'예약', book_p:'양식을 작성하면 예약 내용이 담긴 WhatsApp이 열립니다. 전송하시면 자리를 확정해 드립니다.',
+  f_name:'이름', f_phone:'전화번호', f_date:'날짜', f_time:'시간', f_guests:'인원', f_note:'요청 사항', f_send:'WhatsApp으로 보내기',
+  closed:'이 날은 휴무입니다. 수요일부터 토요일까지 영업합니다.', legal:'18+. 과도한 음주는 건강에 해롭습니다.'},
+ tr:{name:'Türkçe', tagline:'Kendi açık laboratuvarı olan deneysel bir kokteyl bar.', cta:'Ritüelin bir parçası ol', book:'Rezervasyon', lang:'TR',
+  h_concept:'Konsept', concept:'Şamanizm, mistisizm ve farklı kültürlerin geleneklerinden öğeler alıp onları inovasyonla dönüştürüyoruz.',
+  h_ritual:'Ritüel', ritual:'Sekiz bölümden oluşan imza menü. Yolun sonu yeni bir başlangıca dönüşür.',
+  ch:n=>`Bölüm ${n}`, parts:['Başlangıç','Karşılaşma','Tapınak','İllüzyon','Ayartma','Kural Bozan','Dönüşüm','Dönüş'],
+  h_honors:'Ödül', winner:'Kazanan', guest:'Misafir vardiyaları', cities:'Şanghay, Chengdu, Şian, Sankt-Peterburg',
+  h_visit:'Ziyaret', address:'Adres', addr:'Samal-3, 25, Almatı', hours:'Saatler', days:['Çar–Per','Cum–Cmt'], contact:'WhatsApp',
+  h_book:'Rezervasyon', book_p:'Formu doldurun; talebinizle birlikte WhatsApp açılacak. Gönderin, masanızı onaylayalım.',
+  f_name:'Ad', f_phone:'Telefon', f_date:'Tarih', f_time:'Saat', f_guests:'Kişi sayısı', f_note:'İstekler', f_send:'WhatsApp ile gönder',
+  closed:'Bu gün kapalıyız. Çarşambadan cumartesiye açığız.', legal:'18+. Aşırı alkol tüketimi sağlığınıza zararlıdır.'},
+ es:{name:'Español', tagline:'Bar de cócteles experimental con su propio laboratorio abierto.', cta:'Forma parte del ritual', book:'Reservar', lang:'ES',
+  h_concept:'Concepto', concept:'Tomamos elementos del chamanismo, el misticismo y las tradiciones de distintas culturas y los transformamos a través de la innovación.',
+  h_ritual:'Ritual', ritual:'Carta de autor en ocho capítulos. El final del camino se convierte en un nuevo comienzo.',
+  ch:n=>`Capítulo ${n}`, parts:['El comienzo','El encuentro','El templo','La ilusión','La tentación','El transgresor','La transformación','El regreso'],
+  h_honors:'Reconocimiento', winner:'Ganador', guest:'Guest shifts', cities:'Shanghái, Chengdu, Xi’an, San Petersburgo',
+  h_visit:'Visítanos', address:'Dirección', addr:'Samal-3, 25, Almatý', hours:'Horario', days:['Mié–Jue','Vie–Sáb'], contact:'WhatsApp',
+  h_book:'Reserva', book_p:'Rellena el formulario y se abrirá WhatsApp con tu solicitud. Envíala y confirmaremos tu mesa.',
+  f_name:'Nombre', f_phone:'Teléfono', f_date:'Fecha', f_time:'Hora', f_guests:'Personas', f_note:'Comentarios', f_send:'Enviar por WhatsApp',
+  closed:'Ese día estamos cerrados. Abrimos de miércoles a sábado.', legal:'18+. El consumo excesivo de alcohol perjudica la salud.'},
+ fr:{name:'Français', tagline:'Bar à cocktails expérimental doté de son propre laboratoire ouvert.', cta:'Rejoindre le rituel', book:'Réserver', lang:'FR',
+  h_concept:'Concept', concept:'Nous puisons dans le chamanisme, le mysticisme et les traditions de différentes cultures, puis nous les transformons par l’innovation.',
+  h_ritual:'Rituel', ritual:'Une carte signature en huit chapitres. La fin du chemin devient un nouveau commencement.',
+  ch:n=>`Chapitre ${n}`, parts:['Le commencement','La rencontre','Le temple','L’illusion','La tentation','Le briseur de règles','La transformation','Le retour'],
+  h_honors:'Distinction', winner:'Lauréat', guest:'Guest shifts', cities:'Shanghai, Chengdu, Xi’an, Saint-Pétersbourg',
+  h_visit:'Nous trouver', address:'Adresse', addr:'Samal-3, 25, Almaty', hours:'Horaires', days:['Mer–Jeu','Ven–Sam'], contact:'WhatsApp',
+  h_book:'Réservation', book_p:'Remplissez le formulaire : WhatsApp s’ouvrira avec votre demande. Envoyez-la et nous confirmerons votre table.',
+  f_name:'Nom', f_phone:'Téléphone', f_date:'Date', f_time:'Heure', f_guests:'Personnes', f_note:'Souhaits', f_send:'Envoyer via WhatsApp',
+  closed:'Nous sommes fermés ce jour-là. Ouvert du mercredi au samedi.', legal:'18+. L’abus d’alcool est dangereux pour la santé.'},
+ de:{name:'Deutsch', tagline:'Experimentelle Cocktailbar mit eigenem offenen Labor.', cta:'Teil des Rituals werden', book:'Reservieren', lang:'DE',
+  h_concept:'Konzept', concept:'Wir greifen Elemente des Schamanismus, der Mystik und der Traditionen verschiedener Kulturen auf und verwandeln sie durch Innovation.',
+  h_ritual:'Ritual', ritual:'Eine Signature-Karte in acht Kapiteln. Das Ende des Weges wird zu einem neuen Anfang.',
+  ch:n=>`Kapitel ${n}`, parts:['Der Anfang','Die Begegnung','Der Tempel','Die Illusion','Die Versuchung','Der Regelbrecher','Die Verwandlung','Die Rückkehr'],
+  h_honors:'Auszeichnung', winner:'Gewinner', guest:'Gastschichten', cities:'Shanghai, Chengdu, Xi’an, Sankt Petersburg',
+  h_visit:'Besuch', address:'Adresse', addr:'Samal-3, 25, Almaty', hours:'Öffnungszeiten', days:['Mi–Do','Fr–Sa'], contact:'WhatsApp',
+  h_book:'Reservierung', book_p:'Füllen Sie das Formular aus, dann öffnet sich WhatsApp mit Ihrer Anfrage. Senden Sie sie ab, und wir bestätigen Ihren Tisch.',
+  f_name:'Name', f_phone:'Telefon', f_date:'Datum', f_time:'Uhrzeit', f_guests:'Personen', f_note:'Wünsche', f_send:'Per WhatsApp senden',
+  closed:'An diesem Tag ist die Bar geschlossen. Geöffnet Mittwoch bis Samstag.', legal:'18+. Übermäßiger Alkoholkonsum schadet Ihrer Gesundheit.'},
+ it:{name:'Italiano', tagline:'Cocktail bar sperimentale con un proprio laboratorio aperto.', cta:'Diventa parte del rituale', book:'Prenota', lang:'IT',
+  h_concept:'Concept', concept:'Prendiamo elementi dello sciamanesimo, del misticismo e delle tradizioni di diverse culture e li trasformiamo attraverso l’innovazione.',
+  h_ritual:'Rituale', ritual:'Una carta d’autore in otto capitoli. La fine del cammino diventa un nuovo inizio.',
+  ch:n=>`Capitolo ${n}`, parts:['L’inizio','L’incontro','Il tempio','L’illusione','La tentazione','Il trasgressore','La trasformazione','Il ritorno'],
+  h_honors:'Riconoscimento', winner:'Vincitore', guest:'Guest shift', cities:'Shanghai, Chengdu, Xi’an, San Pietroburgo',
+  h_visit:'Vieni a trovarci', address:'Indirizzo', addr:'Samal-3, 25, Almaty', hours:'Orari', days:['Mer–Gio','Ven–Sab'], contact:'WhatsApp',
+  h_book:'Prenotazione', book_p:'Compila il modulo e si aprirà WhatsApp con la tua richiesta. Inviala e confermeremo il tuo tavolo.',
+  f_name:'Nome', f_phone:'Telefono', f_date:'Data', f_time:'Ora', f_guests:'Persone', f_note:'Richieste', f_send:'Invia via WhatsApp',
+  closed:'In questo giorno siamo chiusi. Siamo aperti da mercoledì a sabato.', legal:'18+. L’abuso di alcol nuoce alla salute.'},
+ ar:{name:'العربية', tagline:'بار كوكتيلات تجريبي بمختبره المفتوح الخاص.', cta:'كن جزءًا من الطقس', book:'احجز', lang:'ع',
+  h_concept:'الفكرة', concept:'نستلهم عناصر من الشامانية والتصوّف وتقاليد ثقافات مختلفة، ونحوّلها من خلال الابتكار.',
+  h_ritual:'الطقس', ritual:'قائمة مميزة من ثمانية فصول. نهاية الطريق تصبح بداية جديدة.',
+  ch:n=>`الفصل ${n}`, parts:['البداية','اللقاء','المعبد','الوهم','الإغواء','كاسر القواعد','التحوّل','العودة'],
+  h_honors:'التكريم', winner:'الفائز', guest:'مناوبات الضيافة', cities:'شنغهاي، تشنغدو، شيآن، سانت بطرسبرغ',
+  h_visit:'الزيارة', address:'العنوان', addr:'ألماتي، Samal-3, 25', hours:'ساعات العمل', days:['الأربعاء–الخميس','الجمعة–السبت'], contact:'واتساب',
+  h_book:'الحجز', book_p:'املأ النموذج وسيُفتح واتساب مع طلبك. أرسله وسنؤكد حجز طاولتك.',
+  f_name:'الاسم', f_phone:'الهاتف', f_date:'التاريخ', f_time:'الوقت', f_guests:'عدد الضيوف', f_note:'ملاحظات', f_send:'إرسال عبر واتساب',
+  closed:'البار مغلق في هذا اليوم. نعمل من الأربعاء إلى السبت.', legal:'18+. الإفراط في تناول الكحول يضر بصحتك.'},
+};
+// шрифты для письменностей, которых нет в Montserrat: грузятся только при выборе языка
+const SCRIPT = {zh:'Noto Sans SC', ja:'Noto Sans JP', ko:'Noto Sans KR', ar:'Noto Sans Arabic'};
+const CH_RUNES = ['fehu','uruz','ehwaz','laguz','kenaz','hagalaz','dagaz','othala'];
+const ORDER = ['en','ru','kk','zh','ja','ko','tr','es','fr','de','it','ar'];
+
+let lang = null;
+const $ = id => document.getElementById(id);
+
+function apply(code){
+  lang = code; const t = L[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  if (SCRIPT[code] && !document.querySelector(`link[data-script="${code}"]`)){
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.script = code;
+    l.href = `https://fonts.googleapis.com/css2?family=${SCRIPT[code].replace(/ /g,'+')}:wght@300;400&display=swap`;
+    document.head.appendChild(l);
+  }
+  document.documentElement.style.setProperty('--script', SCRIPT[code] ? `'${SCRIPT[code]}'` : 'system-ui');
+  document.querySelectorAll('[data-t]').forEach(e => { const v = t[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
+  $('langBtn').textContent = t.lang;
+  $('hoursDd').innerHTML = `${t.days[0]} <span dir="ltr">19:00–02:00</span><br>${t.days[1]} <span dir="ltr">19:00–03:00</span>`;
+  const comp = COMP[code === 'ru' || code === 'kk' ? 'ru' : 'en'];
+  $('chapters').innerHTML = COCKTAILS.map((name, i) => `
+    <li><button type="button" aria-expanded="false"><span class="no"><svg class="rune" viewBox="0 0 10 16" aria-hidden="true"><use href="#r-${CH_RUNES[i]}"/></svg>${t.ch(i+1)}</span><span class="nm"><bdi>${name}</bdi></span><span class="pt">${t.parts[i]}</span></button>
+    <div class="comp"><div>${comp[i]}</div></div></li>`).join('');
+  document.querySelectorAll('#langList button').forEach(b => b.setAttribute('aria-current', b.dataset.code === code));
+  const hi = code === 'ru' || code === 'kk' ? 'Здравствуйте! Хочу забронировать стол в Adept.' : 'Hello! I would like to book a table at Adept.';
+  $('waLink').href = 'https://wa.me/77471322222?text=' + encodeURIComponent(hi);
+  try { localStorage.setItem('adept-lang', code); } catch(e){}
+  if (typeof watch === 'function' && document.readyState !== 'loading') setTimeout(watch);
+}
+
+/* список языков */
+$('langList').innerHTML = ORDER.map(c => `<li><button type="button" data-code="${c}" lang="${c}">${L[c].name}</button></li>`).join('');
+$('langList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  apply(b.dataset.code);
+  $('langs').classList.add('gone');
+  intro();
+});
+$('langBtn').onclick = () => $('langs').classList.remove('gone');
+addEventListener('keydown', e => { if (e.key === 'Escape' && lang) $('langs').classList.add('gone'); });
+
+/* главы раскрываются по нажатию */
+$('chapters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const li = b.parentElement, open = !li.classList.contains('open');
+  li.classList.toggle('open', open); b.setAttribute('aria-expanded', open);
+});
+
+/* шапка */
+addEventListener('scroll', () => $('hdr').classList.toggle('solid', scrollY > innerHeight * .6), {passive:true});
+
+
+/* вспышка формул вокруг логотипа */
+const RUNE_NAMES = ['fehu','uruz','thurisaz','ansuz','raido','kenaz','gebo','wunjo','hagalaz','naudiz','isa','jera','eihwaz','algiz','sowilo','tiwaz','berkano','ehwaz','mannaz','laguz','ingwaz','dagaz','othala'];
+(function(){
+  const root = $('burst'), NS = 'http://www.w3.org/2000/svg';
+  const spin = document.createElementNS(NS, 'g'); spin.setAttribute('class', 'burst-spin'); root.appendChild(spin);
+  const layers = [0,1,2].map(k => { const l = document.createElementNS(NS, 'g'); l.setAttribute('class', 'burst-layer'); l.dataset.depth = [4, 9, 16][k]; spin.appendChild(l); return l; });
+  let g = layers[0];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const POOL = ['×3','∫','π','≡','Σ','Δ','+','∞','√2','λ','∂','≈','ℏ','φ','Ω','∇','ε','∴','⊕','ψ','dx','∮','C₂H₅OH','H₂O','78.37°','n→∞','eⁱᵖ','·','··','—','~','ζ','θ','μ','‰','∝'];
+  const CX = 405, CY = 72;
+  for (let i = 0; i < 34; i++){
+    const a = (i / 34) * Math.PI * 2 + rnd() * .12;
+    const deg = a * 180 / Math.PI;
+    const left = Math.cos(a) < -.55;                       // меньше строк поверх «Ad»
+    const down = Math.sin(a) > .45;
+    let r = 16 + rnd() * 22, max = (left ? 60 : down ? 85 : 125) + rnd() * 55;
+    while (r < max){
+      g = layers[Math.min(2, Math.floor(r / 55))];
+      const t = document.createElementNS(NS, 'text');
+      t.textContent = POOL[Math.floor(rnd() * POOL.length)];
+      const size = 4 + rnd() * 3.2;
+      t.setAttribute('font-size', size.toFixed(1));
+      t.setAttribute('opacity', (0.25 + rnd() * .5).toFixed(2));
+      t.setAttribute('transform', `translate(${CX} ${CY}) rotate(${deg.toFixed(1)}) translate(${r.toFixed(1)} 0)`);
+      if (rnd() < .16){                                   // руна вместо знака
+        const u = document.createElementNS(NS, 'use');
+        u.setAttribute('href', '#r-' + RUNE_NAMES[Math.floor(rnd() * RUNE_NAMES.length)]);
+        u.setAttribute('transform', `translate(${CX} ${CY}) rotate(${deg.toFixed(1)}) translate(${r.toFixed(1)} -4) scale(.55)`);
+        u.setAttribute('fill', 'none'); u.setAttribute('stroke', 'currentColor'); u.setAttribute('stroke-width', '1.4');
+        u.setAttribute('opacity', (0.4 + rnd() * .5).toFixed(2));
+        g.appendChild(u); r += 12 + rnd() * 8; continue;
+      }
+      if (rnd() < .18){ t.setAttribute('class', 'tw'); t.style.animationDelay = (rnd() * 5).toFixed(2) + 's'; }
+      g.appendChild(t);
+      r += size * (t.textContent.length * .55 + 1.4) + 4 + rnd() * 12;
+    }
+  }
+})();
+const runeSvg = r => `<svg class="rune" viewBox="0 0 10 16"><use href="#r-${r}"/></svg>`;
+$('runeL').innerHTML = RUNE_NAMES.slice(0, 8).map(runeSvg).join('');
+$('runeR').innerHTML = RUNE_NAMES.slice(15).map(runeSvg).join('');
+$('runeline').innerHTML = RUNE_NAMES
+  .map(r => `<svg class="rune" viewBox="0 0 10 16"><use href="#r-${r}"/></svg>`).join('');
+function intro(){ requestAnimationFrame(() => requestAnimationFrame(() => { $('logo').classList.add('drawn'); $('formulas').classList.add('on'); })); const tg = document.querySelector('.tag'); setTimeout(() => transmute(tg, tg.textContent), REDUCE ? 0 : 1500); setTimeout(startFx, REDUCE ? 0 : 6000); }
+
+/* ================= АНИМАЦИИ ================= */
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GLYPHS = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ∆∑∂∫≈≡ΩΨΦλπ√∞◊';
+const ALCH = '∆∑∂∫≈≡ΩΨΦλπ√∞◊§†θμ';
+
+// плавное проявление текста: слова по очереди выходят из дымки
+const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function transmute(el, text){
+  if (REDUCE || !text){ el.textContent = text; return; }
+  const cjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(text) && !/ /.test(text);
+  const parts = cjk ? [...text] : text.split(' ');
+  el.classList.remove('lit');
+  el.innerHTML = parts.map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(cjk ? '' : ' ');
+  el.offsetWidth;
+  requestAnimationFrame(() => el.classList.add('lit'));
+}
+// появление при прокрутке: руны прорисовываются, заголовки трансмутируют
+const seen = new WeakSet();
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target; io.unobserve(el); seen.add(el);
+  if (el.classList.contains('rune')) el.classList.add('in');
+  else transmute(el, el.dataset.final || el.textContent);
+}), {threshold:.4});
+function watch(){
+  document.querySelectorAll('.rune:not(.in)').forEach((r, i) => {
+    const p = r.parentElement; if (p && (p.id === 'runeline' || p.classList.contains('runecol'))) r.style.setProperty('--rd', ([...p.children].indexOf(r) * .06) + 's');
+    io.observe(r);
+  });
+  document.querySelectorAll('.shelf h2 span[data-t], .lead').forEach(el => {
+    el.dataset.final = el.textContent;
+    if (seen.has(el)) transmute(el, el.dataset.final); else io.observe(el);
+  });
+}
+
+// формулы на первом экране время от времени превращаются в другие
+const FORMULAS = ['C₂H₅OH, 78.37 °C','ΔG = ΔH − TΔS','pH = −log[H⁺]','C₈H₈O₃','PV = nRT','C₁₀H₁₆O','∮ ∂ρ/∂t + ∇·(ρv) = 0','λ = h / p',
+  'C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂','E = mc²','S = k ln W','e^{iπ} + 1 = 0','ρ = m / V','C₁₅H₂₄','n = PV / RT','Δx Δp ≥ ℏ/2','C₁₂H₂₂O₁₁','T = 351.5 K'];
+function cycleFormulas(){
+  if (REDUCE) return;
+  const spans = [...document.querySelectorAll('#formulas > span')];
+  setInterval(() => {
+    if (scrollY > innerHeight) return;
+    const el = spans[Math.floor(Math.random() * spans.length)];
+    const used = new Set(spans.map(s => s.textContent));
+    const next = FORMULAS.filter(f => !used.has(f));
+    const nxt = next[Math.floor(Math.random() * next.length)];
+    const ease = 'cubic-bezier(.45,0,.25,1)';
+    el.animate([{opacity:.55, filter:'blur(0px)'}, {opacity:0, filter:'blur(5px)'}], {duration:1800, easing:ease, fill:'forwards'}).finished.then(() => {
+      el.textContent = nxt;
+      el.animate([{opacity:0, filter:'blur(5px)'}, {opacity:.55, filter:'blur(0px)'}], {duration:2200, easing:ease, fill:'forwards'});
+    });
+  }, 4200);
+}
+
+// глубина: вспышка и формулы смещаются за курсором, кнопка тянется к нему
+function parallax(){
+  if (REDUCE || matchMedia('(hover: none)').matches) return;
+  const layers = [...document.querySelectorAll('.burst-layer')], hero = document.querySelector('.hero');
+  const spans = [...document.querySelectorAll('#formulas > span')];
+  spans.forEach((s, i) => { s.style.transition = 'opacity 3s ease, transform 2.6s cubic-bezier(.16,1,.3,1)'; s.dataset.depth = 4 + (i % 4) * 3; });
+  hero.addEventListener('pointermove', e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    layers.forEach(l => l.setAttribute('transform', `translate(${(x * l.dataset.depth).toFixed(2)} ${(y * l.dataset.depth).toFixed(2)})`));
+    spans.forEach(s => s.style.transform = `translate(${(-x * s.dataset.depth * 2).toFixed(1)}px, ${(-y * s.dataset.depth * 2).toFixed(1)}px)`);
+  });
+  document.querySelectorAll('.hero .cta').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width/2) * .1).toFixed(1)}px, ${((e.clientY - r.top - r.height/2) * .16).toFixed(1)}px)`; });
+    b.addEventListener('pointerleave', () => b.style.transform = '');
+  });
+}
+
+// пар над лабораторией: знаки и руны медленно поднимаются, курсор их раздвигает
+function vapor(){
+  if (REDUCE) return;
+  const c = $('vapor'), ctx = c.getContext('2d'), hero = c.parentElement;
+  let W, H, dpr, mx = -999, my = -999, run = true;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; H = hero.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const N = innerWidth < 760 ? 26 : 60;
+  const mk = (y) => ({x: Math.random() * W, y: y ?? H + Math.random() * 40, v: .08 + Math.random() * .2, ph: Math.random() * 6.28, s: 8 + Math.random() * 7,
+    g: Math.random() < .55 ? '·' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)], a: .08 + Math.random() * .22, dx: 0});
+  const ps = Array.from({length: N}, () => mk(Math.random() * H));
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  hero.addEventListener('pointerleave', () => { mx = my = -999; });
+  new IntersectionObserver(([e]) => { run = e.isIntersecting; if (run) requestAnimationFrame(tick); }).observe(hero);
+  ctx.textAlign = 'center';
+  function tick(t){
+    if (!run) return;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of ps){
+      p.y -= p.v; p.ph += .006;
+      const dx = p.x - mx, dy = p.y - my, d2 = dx*dx + dy*dy;
+      if (d2 < 14000){ const f = (1 - d2 / 14000) * .5; p.dx += dx / Math.sqrt(d2 + 1) * f; }
+      p.dx *= .97; p.x += p.dx + Math.sin(p.ph) * .18;
+      const life = Math.min(1, p.y / (H * .5)) * Math.min(1, (H - p.y) / 120 + .2);
+      ctx.globalAlpha = Math.max(0, p.a * life);
+      ctx.fillStyle = '#ede4d3';
+      ctx.font = `300 ${p.s}px Montserrat, 'Segoe UI Historic', 'Noto Sans Runic', sans-serif`;
+      ctx.fillText(p.g, p.x, p.y);
+      if (p.y < -20) Object.assign(p, mk());
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+let fxStarted = false;
+function startFx(){ if (fxStarted) return; fxStarted = true; cycleFormulas(); parallax(); vapor(); }
+
+/* «Стать частью ритуала»: выбор Instagram Direct или WhatsApp */
+function openReach(){ $('reachLinks').hidden = false; $('ctaBtn').hidden = true; $('ctaBtn').setAttribute('aria-expanded', 'true'); $('igLink').focus({preventScroll:true}); }
+$('ctaBtn').onclick = openReach;
+$('bookNav').onclick = e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); openReach(); };
+$('year').textContent = new Date().getFullYear();
+
+/* при входе: язык из прошлого визита или выбор */
+let saved = null; try { saved = localStorage.getItem('adept-lang'); } catch(e){}
+if (saved && L[saved]) { apply(saved); $('langs').classList.add('gone'); intro(); }
+else { const n = (navigator.language || 'en').slice(0,2); apply(L[n] ? n : 'en'); try { localStorage.removeItem('adept-lang'); } catch(e){} }
+</script>
+</body>
+</html>
